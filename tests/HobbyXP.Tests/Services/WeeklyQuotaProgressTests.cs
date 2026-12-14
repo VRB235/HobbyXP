@@ -1,6 +1,5 @@
 using HobbyXP.Helpers;
 using HobbyXP.Models.Enums;
-using HobbyXP.Models.Physical;
 using HobbyXP.Services;
 using HobbyXP.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
@@ -22,73 +21,16 @@ public sealed class WeeklyQuotaProgressTests : IDisposable
     public void Dispose() => _factory.Dispose();
 
     [Fact]
-    public async Task CurrentWeekProgress_OnlyTracksRunningGymAndDiet()
+    public async Task CurrentWeekProgress_ReturnsEmpty_WhenDisciplineDisabled()
     {
         var progress = await _sut.GetCurrentWeekProgressAsync();
-        var sources = progress.Select(p => p.SourceType).ToHashSet();
-
-        Assert.Equal(
-            new HashSet<MilestoneSourceType>
-            {
-                MilestoneSourceType.Running,
-                MilestoneSourceType.Gym,
-                MilestoneSourceType.Diet
-            },
-            sources);
+        Assert.Empty(progress);
+        Assert.Empty(WeeklyQuotaRules.TrackedSources);
+        Assert.Empty(DailyQuotaRules.TrackedSources);
     }
 
     [Fact]
-    public async Task Gym_RequiresOneDailyAndFiveWeekly()
-    {
-        await using (var db = _factory.CreateDbContext())
-        {
-            db.GymWorkouts.Add(new GymWorkout
-            {
-                WorkoutDate = DateTimeHelper.ToUtcFromLocalDate(DateTime.Today),
-                Notes = "pierna"
-            });
-            await db.SaveChangesAsync();
-        }
-
-        var progress = await _sut.GetCurrentWeekProgressAsync();
-        var gym = progress.Single(p => p.SourceType == MilestoneSourceType.Gym);
-
-        Assert.Equal(5, gym.RequiredPrimary);
-        Assert.Equal(1, gym.ActualPrimary);
-        Assert.Equal(1, gym.DailyRequiredPrimary);
-        Assert.Equal(1, gym.DailyActualPrimary);
-        Assert.True(gym.IsDailyMet);
-        Assert.True(gym.IsMet);
-        Assert.False(gym.IsWeeklyMet);
-    }
-
-    [Fact]
-    public async Task Running_RequiresOneDailyAndFourWeekly()
-    {
-        await using (var db = _factory.CreateDbContext())
-        {
-            db.RunningSessions.Add(new RunningSession
-            {
-                RecordedAt = DateTimeHelper.ToUtcFromLocalDate(DateTime.Today),
-                DistanceKm = 5,
-                Duration = TimeSpan.FromMinutes(30)
-            });
-            await db.SaveChangesAsync();
-        }
-
-        var progress = await _sut.GetCurrentWeekProgressAsync();
-        var running = progress.Single(p => p.SourceType == MilestoneSourceType.Running);
-
-        Assert.Equal(4, running.RequiredPrimary);
-        Assert.Equal(1, running.ActualPrimary);
-        Assert.Equal(1, running.DailyRequiredPrimary);
-        Assert.True(running.IsDailyMet);
-        Assert.True(running.IsMet);
-        Assert.False(running.IsWeeklyMet);
-    }
-
-    [Fact]
-    public async Task EvaluateClosedWeeks_DoesNotPenalizeEntertainmentOrGrowthHobbies()
+    public async Task EvaluateClosedWeeks_DoesNotPenalizeAnyHobby()
     {
         await using (var db = _factory.CreateDbContext())
         {
@@ -96,37 +38,7 @@ public sealed class WeeklyQuotaProgressTests : IDisposable
             profile.WeeklyQuotaTrackingStartedAtUtc = DateTime.SpecifyKind(
                 DateTime.Today.AddDays(-21),
                 DateTimeKind.Utc);
-            await db.SaveChangesAsync();
-        }
-
-        await _sut.EvaluateClosedWeeksAsync();
-
-        await using (var db = _factory.CreateDbContext())
-        {
-            var untracked =
-                new[]
-                {
-                    MilestoneSourceType.Puzzle,
-                    MilestoneSourceType.Media,
-                    MilestoneSourceType.VideoGame,
-                    MilestoneSourceType.Book,
-                    MilestoneSourceType.Course
-                };
-
-            Assert.False(await db.WeeklyQuotaEvaluations.AnyAsync(e => untracked.Contains(e.SourceType)));
-            Assert.False(await db.DailyQuotaEvaluations.AnyAsync(e => untracked.Contains(e.SourceType)));
-        }
-    }
-
-    [Fact]
-    public async Task EvaluateClosedDays_WithoutGymSession_PenalizesGym()
-    {
-        var start = DateTime.Today.AddDays(-3);
-        await using (var db = _factory.CreateDbContext())
-        {
-            var profile = await db.PlayerProfiles.SingleAsync();
-            profile.WeeklyQuotaTrackingStartedAtUtc = DateTimeHelper.ToUtcFromLocalDate(start);
-            profile.DailyQuotaTrackingStartedAtUtc = DateTimeHelper.ToUtcFromLocalDate(start);
+            profile.DailyQuotaTrackingStartedAtUtc = DateTimeHelper.ToUtcFromLocalDate(DateTime.Today.AddDays(-7));
             db.HobbyProgresses.Add(new Models.Core.HobbyProgress
             {
                 PlayerProfileId = profile.Id,
@@ -142,46 +54,17 @@ public sealed class WeeklyQuotaProgressTests : IDisposable
 
         await using (var db = _factory.CreateDbContext())
         {
-            Assert.True(await db.DailyQuotaEvaluations.AnyAsync(
-                e => e.SourceType == MilestoneSourceType.Gym &&
-                     e.Status == WeeklyQuotaStatus.Penalized));
+            Assert.False(await db.WeeklyQuotaEvaluations.AnyAsync());
+            Assert.False(await db.DailyQuotaEvaluations.AnyAsync());
         }
     }
 
     [Fact]
-    public async Task DailyTracking_StartsToday_DoesNotPenalizePastDaysOnFirstRun()
+    public async Task NotifyActivity_OnAnyHobby_DoesNotCreateEvaluations()
     {
-        await using (var db = _factory.CreateDbContext())
-        {
-            var profile = await db.PlayerProfiles.SingleAsync();
-            profile.WeeklyQuotaTrackingStartedAtUtc = DateTimeHelper.ToUtcFromLocalDate(DateTime.Today.AddDays(-10));
-            db.HobbyProgresses.Add(new Models.Core.HobbyProgress
-            {
-                PlayerProfileId = profile.Id,
-                SourceType = MilestoneSourceType.Gym,
-                TotalXp = 1500,
-                CurrentLevel = 2,
-                SpendableXp = 1500
-            });
-            await db.SaveChangesAsync();
-        }
-
-        await _sut.EvaluateClosedWeeksAsync();
-
-        await using (var db = _factory.CreateDbContext())
-        {
-            Assert.False(await db.DailyQuotaEvaluations.AnyAsync(e => e.SourceType == MilestoneSourceType.Gym));
-            var profile = await db.PlayerProfiles.SingleAsync();
-            Assert.NotNull(profile.DailyQuotaTrackingStartedAtUtc);
-            Assert.Equal(
-                DateTimeHelper.ToUtcFromLocalDate(DateTime.Today),
-                profile.DailyQuotaTrackingStartedAtUtc);
-        }
-    }
-
-    [Fact]
-    public async Task NotifyActivity_OnUntrackedHobby_DoesNotCreateEvaluations()
-    {
+        await _sut.NotifyActivityAsync(MilestoneSourceType.Running, DateTime.Today);
+        await _sut.NotifyActivityAsync(MilestoneSourceType.Gym, DateTime.Today);
+        await _sut.NotifyActivityAsync(MilestoneSourceType.Diet, DateTime.Today);
         await _sut.NotifyActivityAsync(MilestoneSourceType.Book, DateTime.Today);
         await _sut.NotifyActivityAsync(MilestoneSourceType.Media, DateTime.Today);
         await _sut.NotifyActivityAsync(MilestoneSourceType.Puzzle, DateTime.Today);

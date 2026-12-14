@@ -878,7 +878,7 @@
                                     <DatePicker SelectedDate="{Binding SelectedDate}"
                                                 Width="140"
                                                 helpers:DatePickerTrainingHighlightHelper.ActiveLocalDates="{Binding ActivityCalendarLocalDates}"
-                                                ToolTip="Verde: día con registro · Gris: sin registro (permite atrasar para disciplina semanal)" />
+                                                ToolTip="Verde: día con registro · Gris: sin registro (permite atrasar la fecha al registrar)" />
                                     <TextBlock Text="● Con registro"
                                                Foreground="{StaticResource AccentGreenBrush}"
                                                FontSize="11"

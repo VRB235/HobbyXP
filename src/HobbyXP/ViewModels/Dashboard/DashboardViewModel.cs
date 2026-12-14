@@ -73,6 +73,7 @@ public sealed class DashboardViewModel : LoadableViewModelBase
     public ObservableCollection<LevelUpSuggestion> SuggestedActivities { get; }
     public ObservableCollection<HobbyProgressInfo> HobbyProgressItems { get; }
     public ObservableCollection<WeeklyQuotaProgress> WeeklyQuotaItems { get; }
+    public bool HasDisciplineQuotas => WeeklyQuotaItems.Count > 0;
 
     public int CurrentLevel
     {
@@ -248,6 +249,8 @@ public sealed class DashboardViewModel : LoadableViewModelBase
         WeeklyQuotaItems.Clear();
         foreach (var item in items)
             WeeklyQuotaItems.Add(item);
+
+        OnPropertyChanged(nameof(HasDisciplineQuotas));
 
         if (items.Any(i => i.HasActivePenalty))
             IsDisciplineExpanded = true;

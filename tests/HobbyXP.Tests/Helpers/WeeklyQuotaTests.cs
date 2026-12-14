@@ -34,32 +34,24 @@ public sealed class WeekDateHelperTests
 public sealed class WeeklyQuotaRulesTests
 {
     [Fact]
-    public void TrackedSources_OnlyRunningGymAndDiet()
+    public void TrackedSources_Empty_DisciplineDisabledEverywhere()
     {
-        Assert.Equal(
-            new[]
-            {
-                Models.Enums.MilestoneSourceType.Running,
-                Models.Enums.MilestoneSourceType.Gym,
-                Models.Enums.MilestoneSourceType.Diet
-            },
-            WeeklyQuotaRules.TrackedSources);
-        Assert.Equal(
-            new[]
-            {
-                Models.Enums.MilestoneSourceType.Running,
-                Models.Enums.MilestoneSourceType.Gym
-            },
-            DailyQuotaRules.TrackedSources);
+        Assert.Empty(WeeklyQuotaRules.TrackedSources);
+        Assert.Empty(DailyQuotaRules.TrackedSources);
+        Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Running));
+        Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Gym));
+        Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Diet));
         Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Book));
         Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Course));
         Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Media));
         Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Puzzle));
         Assert.False(WeeklyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.VideoGame));
+        Assert.False(DailyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Running));
+        Assert.False(DailyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Gym));
     }
 
     [Fact]
-    public void Diet_RequiresFiveGoodDays()
+    public void Diet_RequiresFiveGoodDays_HelpersRemain()
     {
         var (primary, secondary) = WeeklyQuotaRules.GetRequired(Models.Enums.MilestoneSourceType.Diet);
         Assert.Equal(5, primary);
@@ -69,12 +61,10 @@ public sealed class WeeklyQuotaRulesTests
     }
 
     [Fact]
-    public void Daily_RunningAndGym_RequireOneSession()
+    public void Daily_RunningAndGym_HelpersRemain()
     {
         Assert.Equal(1, DailyQuotaRules.GetRequiredPrimary(Models.Enums.MilestoneSourceType.Running));
         Assert.Equal(1, DailyQuotaRules.GetRequiredPrimary(Models.Enums.MilestoneSourceType.Gym));
-        Assert.False(DailyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Course));
-        Assert.False(DailyQuotaRules.IsTracked(Models.Enums.MilestoneSourceType.Book));
     }
 }
 

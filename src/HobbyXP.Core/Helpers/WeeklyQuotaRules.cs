@@ -3,8 +3,8 @@ using HobbyXP.Models.Enums;
 namespace HobbyXP.Helpers;
 
 /// <summary>
-/// Cuotas semanales de disciplina por hobby.
-/// Solo Running (4), Gym (5) y Dieta (5 días buenos). El resto de hobbies no tiene castigo.
+/// Reglas históricas de cuotas semanales. <see cref="TrackedSources"/> vacío:
+/// ningún módulo aplica disciplina ni castigos (el servicio no evalúa ni muestra progreso).
 /// </summary>
 public static class WeeklyQuotaRules
 {
@@ -14,12 +14,8 @@ public static class WeeklyQuotaRules
     public const int SeriesCompletedRequired = 1;
     public const int MoviesRequired = 2;
 
-    public static readonly MilestoneSourceType[] TrackedSources =
-    [
-        MilestoneSourceType.Running,
-        MilestoneSourceType.Gym,
-        MilestoneSourceType.Diet
-    ];
+    /// <summary>Vacío: disciplina desactivada en todos los módulos.</summary>
+    public static readonly MilestoneSourceType[] TrackedSources = [];
 
     public static bool IsTracked(MilestoneSourceType sourceType) =>
         TrackedSources.Contains(sourceType);

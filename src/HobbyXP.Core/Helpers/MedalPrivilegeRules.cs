@@ -1,10 +1,11 @@
 namespace HobbyXP.Helpers;
 
 /// <summary>
-/// Beneficios al desbloquear una medalla: saldo, título e inmunidad de disciplina.
+/// Beneficios al desbloquear una medalla: saldo canjeable y título de honor.
 /// </summary>
 public static class MedalPrivilegeRules
 {
+    /// <summary>Legacy: la inmunidad de disciplina ya no se otorga (sin castigos).</summary>
     public const int ImmunityDays = 7;
 
     /// <summary>
@@ -26,5 +27,5 @@ public static class MedalPrivilegeRules
         untilUtc is DateTime until && until > utcNow;
 
     public static string FormatSummary(int spendableBonus) =>
-        $"+{spendableBonus:N0} XP canjeable · título de honor · inmunidad {ImmunityDays} días";
+        $"+{spendableBonus:N0} XP canjeable · título de honor";
 }

@@ -1,6 +1,6 @@
 ## HobbyXP
 
-Gamificación de hobbies personales (running, gimnasio, **dieta**, entretenimiento, libros/cursos) con **XP, niveles, medallas, premios y disciplina semanal**.
+Gamificación de hobbies personales (running, gimnasio, **dieta**, entretenimiento, libros/cursos) con **XP, niveles, medallas y premios**.
 
 **Versión actual: 1.9.0** — release [`v1.9.0`](https://github.com/VRB235/HobbyXP/releases/tag/v1.9.0).
 
@@ -46,11 +46,11 @@ El `README.md` se mantiene como **vista ejecutiva y técnica resumida** del esta
   - **Pools de XP por hobby** + nivel global meta (`HobbyLevelUp`); títulos alegóricos por nivel (`HobbyLevelTitles`).
   - **Saldo canjeable** (`SpendableXp`) independiente del XP de progresión; tienda de premios **por módulo** (Running, Gimnasio, …), inventario, equipar reliquia y costo **base × nivel**.
   - Premios enriquecidos: imagen local, precio estimado, enlace y texto de motivación; banner de módulo muestra el **premio más cercano** por XP faltante.
-  - **Medallas por hobby (XP)**: usted las crea en Logros → Editor (hobby + umbral de XP de progresión); la app sugiere nombres (lista + texto editable). Cada medalla es única por hobby/umbral. Se otorgan al alcanzar el XP del módulo; dan saldo, título de honor e **inmunidad de disciplina 7 días**. Vitrina, hub, overlay y badge se mantienen.
-  - **Disciplina** (diaria + semanal lun–dom), solo **Running, Gimnasio y Dieta**: incumplimiento baja un nivel del hobby; actividad atrasada puede restaurar. **Pausa por módulo** en Configuración (sin cuotas ni castigos; sigue registrando actividad y XP). **Diario** (Running/Gym): 1 sesión. **Semanal**: Running 4, Gym 5, Dieta 5 días buenos. Rompecabezas, series/películas, videojuegos, libros y cursos **sin castigo**.
+  - **Medallas por hobby (XP)**: usted las crea en Logros → Editor (hobby + umbral de XP de progresión); la app sugiere nombres (lista + texto editable). Cada medalla es única por hobby/umbral. Se otorgan al alcanzar el XP del módulo; dan saldo y título de honor. Vitrina, hub, overlay y badge se mantienen.
+  - **Sin castigos de disciplina** en ningún módulo (Running, Gimnasio, Dieta, entretenimiento ni crecimiento): no se baja nivel ni se revoca XP por incumplir cuotas. El código de cuotas queda inactivo (`TrackedSources` vacío).
   - Running: al elegir el **tipo de sesión** (Regenerativa, Umbral, Tirada larga) se consultan y precargan distancia, tiempo, ritmo estimado y, en umbral, las **series** del último registro coincidente; resumen de series en historial; **carreras oficiales** en grilla con imagen persistente y ventana de detalle/edición.
   - Gimnasio: ejercicios con **grupo muscular** opcional (ComboBox: Sin grupo primero, resto A–Z); catálogo agrupado, filtro al armar el entrenamiento, **buscador por texto** (nombre o músculo) en la barra, ComboBox de ejercicio **no editable** (clic para elegir; con el listado abierto se puede saltar al nombre), **preservar ejercicios al filtrar**, carga de referencia del último entreno (series/reps/peso editables antes de guardar) y asignación a ejercicios legacy.
-  - **Dieta**: adherencia por 4 comidas (En plan / Fuera de plan); día bueno ≥ 3/4; cuota 5 días buenos/semana.
+  - **Dieta**: adherencia por 4 comidas (En plan / Fuera de plan); día bueno ≥ 3/4.
   - Entretenimiento, crecimiento y **carreras oficiales**: **portadas** (libros, cursos, series, media, videojuegos, carreras) con miniatura en altas/detalle (**imagen completa**; Cambiar/Quitar debajo, sin tapar), almacén local y ventanas de detalle. Historial en cards con **imagen a pantalla completa**, pie semitransparente y meta al **hover**.
   - Otorgamiento y deducción de XP mediante `XpService` y registro de transacciones/hitos.
   - Motor de medallas `AchievementEngineService` basado en reglas (`AchievementActionType`).
@@ -59,12 +59,12 @@ El `README.md` se mantiene como **vista ejecutiva y técnica resumida** del esta
 - **Interfaz**:
   - Sidebar con perfil, navegación lateral y estado de XP/nivel; **colapsable** a un rail (~80 px) con marca vertical, avatar, nivel y navegación por iconos (tooltips).
   - Barra superior: último mensaje de logro + botón **Historial XP** (ventana con cantidad, motivo, tipo, módulo y fecha; filtros por módulo, solo ganancias y búsqueda).
-  - Dashboard con gráficos de XP, **hub de logros/premios** y cuotas semanales (sin bloque de “últimos hitos”).
+  - Dashboard con gráficos de XP y **hub de logros/premios** (sin bloque de “últimos hitos”).
   - Overlay de celebración al subir de nivel (`LevelUpOverlay`) y al desbloquear medalla (`MedalUnlockOverlay`).
   - Vitrina de medallas por hobby, con secciones colapsables.
   - Tablas de historial (running, gimnasio, **dieta**, media, libros, cursos, logros, **sugerencias**) con **ordenación por columna** (clic en cabecera Asc/Desc; helper `GridViewSortHelper`).
   - Historiales de actividad física con **altura mínima** para ~10 filas visibles y scroll de página si no caben formularios + tablas.
-  - Fechas atrasables al registrar (running, gym, dieta, lecturas, etc.) para disciplina semanal.
+  - Fechas atrasables al registrar (running, gym, dieta, lecturas, etc.).
   - **Calendarios de actividad**: en DatePickers de alta/progreso, días con actividad en **verde** y sin actividad en **gris** (running/gym = entrenamiento; dieta = registro; puzzles/media = obra; series = visionado; videojuegos = avance; libros = lectura; cursos = sesión).
   - En Debug, título de ventana `HobbyXP [DEV]` para distinguir el entorno de desarrollo.
   - Configuración: **Restablecer progreso** (borra historial/XP/niveles; conserva catálogo de ejercicios y personalización del perfil).
@@ -131,6 +131,12 @@ Copy-Item "$env:LOCALAPPDATA\HobbyXP\*" "$env:LOCALAPPDATA\HobbyXP-Dev\" -Recurs
 | **Migración datos** | Herramienta `SqliteToPostgres` para importar `%LocalAppData%\HobbyXP\hobbyxp.db` al servidor. |
 | **Versión** | 1.8.5 → **1.9.0** (csproj, Inno Setup, manifiesto MSIX). |
 
+## Mejoras en develop (pendientes de release)
+
+| Área | Qué cambió |
+|------|------------|
+| **Disciplina** | Castigos y cuotas desactivados en **todos** los módulos (`WeeklyQuotaRules` / `DailyQuotaRules` sin fuentes). Sin inmunidad de medalla ni panel de pausa en Configuración. |
+
 ## Mejoras incluidas en 1.8.5
 
 | Área | Qué cambió |
@@ -148,7 +154,7 @@ Copy-Item "$env:LOCALAPPDATA\HobbyXP\*" "$env:LOCALAPPDATA\HobbyXP-Dev\" -Recurs
 
 | Área | Qué cambió |
 |------|------------|
-| **Disciplina** | Sin cuotas ni castigos en rompecabezas, series/películas, videojuegos, libros y cursos. Siguen activos Running, Gimnasio y Dieta. |
+| **Disciplina** | (Superseded) En 1.8.4 se retiró de entretenimiento/crecimiento; en develop quedó desactivada también en Running, Gimnasio y Dieta. |
 | **XP** | Rebalance: Gym 10/sesión + 5/ejercicio con PR; Dieta 2/comida + 2 día perfecto; Puzzle 100; Serie 100 repartidos en capítulos; Película 20. Migración `RebalanceActivityXpRules`. |
 | **Versión** | 1.8.3 → **1.8.4** (csproj, Inno Setup, manifiesto MSIX). |
 

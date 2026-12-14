@@ -3,18 +3,16 @@ using HobbyXP.Models.Enums;
 namespace HobbyXP.Helpers;
 
 /// <summary>
-/// Cuotas diarias de disciplina (además de la semanal) para Running y Gym.
+/// Reglas históricas de cuotas diarias. <see cref="TrackedSources"/> vacío:
+/// alineado con <see cref="WeeklyQuotaRules"/> (sin disciplina ni castigos).
 /// </summary>
 public static class DailyQuotaRules
 {
     public const int SessionsPerDay = 1;
     public const int BookPageQuotaPercent = WeeklyQuotaRules.BookPageQuotaPercent;
 
-    public static readonly MilestoneSourceType[] TrackedSources =
-    [
-        MilestoneSourceType.Running,
-        MilestoneSourceType.Gym
-    ];
+    /// <summary>Vacío: disciplina diaria desactivada en todos los módulos.</summary>
+    public static readonly MilestoneSourceType[] TrackedSources = [];
 
     public static bool IsTracked(MilestoneSourceType sourceType) =>
         TrackedSources.Contains(sourceType);

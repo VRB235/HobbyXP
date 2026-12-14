@@ -191,11 +191,11 @@ src/HobbyXP/
 | `IVideoGameService` | Videojuegos en progreso/platino |
 | `IBookService` | Libros y páginas |
 | `ICourseService` | Cursos completados |
-| `IAchievementEngineService` | Motor de medallas por XP de hobby + reglas (bonus de saldo, título e inmunidad) |
+| `IAchievementEngineService` | Motor de medallas por XP de hobby + reglas (bonus de saldo y título de honor) |
 | `IAchievementProgressService` | Siguiente medalla por umbral de XP del hobby y snapshot del hub |
 | `IMedalService` | CRUD de medallas, sugerencias de nombre, vitrina seccionada por hobby |
 | `IRewardService` | Premios por hobby, inventario, equipar, costo base × nivel |
-| `IWeeklyQuotaService` | Cuotas lun–dom (Running/Gym/Dieta), castigo, restauración, inmunidad; sin disciplina en entretenimiento ni crecimiento |
+| `IWeeklyQuotaService` | Infra de cuotas/castigos **desactivada** (`TrackedSources` vacío en todos los módulos); sin evaluación ni UI |
 | `IFileDialogService` | Selector de imagen para avatar |
 
 ### Fórmula de nivel (actual)
@@ -229,13 +229,13 @@ Al arrancar: `EnsureHobbyProgressRowsAsync` + `EnsureHobbyXpBackfillAsync` (migr
 
 | Sección | View | Tabs / contenido |
 |---------|------|------------------|
-| Dashboard | `DashboardView` | Hero XP, hub de logros/premios, disciplina semanal (expanders), gráficos, sugerencias, hitos |
+| Dashboard | `DashboardView` | Hero XP, hub de logros/premios, gráficos, sugerencias (expander de disciplina oculto sin fuentes) |
 | Físico | `PhysicalActivitiesView` | Running (sesiones + **alta de carreras oficiales** + completar carrera), Gimnasio |
 | Entretenimiento | `EntertainmentView` | Rompecabezas, Media, Videojuegos (historial con búsqueda/filtros y ordenación por columnas; platinados en `ListView`) |
 | Crecimiento | `PersonalGrowthView` | Libros, Cursos |
 | Logros | `AchievementsView` | Vitrina por hobby (Expander), editor de medallas, reglas, tienda (disponibles + inventario por módulo) |
 | Sugerencias | `SuggestionsView` | Alta de mejoras/errores, imágenes, marcar resuelta, filtros (texto, tipo, estado, rango de fechas) |
-| Configuración | `SettingsView` | XP base por nivel, exportar BD, restablecer datos |
+| Configuración | `SettingsView` | XP base por nivel, exportar BD, restablecer datos (pausa de disciplina oculta sin fuentes) |
 
 ### Controles reutilizables
 
@@ -244,7 +244,7 @@ Al arrancar: `EnsureHobbyProgressRowsAsync` + `EnsureHobbyXpBackfillAsync` (migr
 | `XpProgressBar` | Barras de XP 0–100 (sidebar + dashboard hero) |
 | `GeometricBackground` | Patrón de cuadrícula sutil |
 | `LevelUpOverlay` | Modal de celebración al subir de nivel |
-| `MedalUnlockOverlay` | Modal al desbloquear medalla (saldo, título, inmunidad) |
+| `MedalUnlockOverlay` | Modal al desbloquear medalla (saldo y título) |
 
 ### Tema
 
@@ -507,6 +507,7 @@ dotnet test tests\HobbyXP.Tests\HobbyXP.Tests.csproj -c Release --no-build
 
 # Empaquetado (distribución)
 .\scripts\package-portable.ps1
+.\scripts\package-installer.ps1   # ZIP + HobbyXP-Setup-x.y.z.exe (requiere Inno Setup 6)
 # .\scripts\package-msix.ps1   # requiere herramientas MSIX de Visual Studio
 ```
 

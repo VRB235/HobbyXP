@@ -79,8 +79,7 @@ public sealed class AchievementEngineServiceTests : IDisposable
         var profileAfter = await verifyDb.PlayerProfiles.SingleAsync();
         Assert.Equal("Lector Voraz", profileAfter.HonorTitle);
         Assert.Equal(MedalPrivilegeRules.GetSpendableBonus(100), profileAfter.SpendableXp);
-        Assert.NotNull(profileAfter.DisciplineImmunityUntilUtc);
-        Assert.True(profileAfter.DisciplineImmunityUntilUtc > DateTime.UtcNow);
+        Assert.Null(profileAfter.DisciplineImmunityUntilUtc);
     }
 
     [Fact]

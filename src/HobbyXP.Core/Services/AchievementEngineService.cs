@@ -142,9 +142,6 @@ public sealed class AchievementEngineService : IAchievementEngineService
 
         profile.SpendableXp += spendableBonus;
         profile.HonorTitle = definition.Name;
-        profile.DisciplineImmunityUntilUtc = MedalPrivilegeRules.ExtendImmunity(
-            now,
-            profile.DisciplineImmunityUntilUtc);
         profile.UpdatedAt = now;
 
         await db.Entry(profile)

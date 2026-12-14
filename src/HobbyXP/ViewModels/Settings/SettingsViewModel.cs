@@ -50,6 +50,8 @@ public sealed class SettingsViewModel : LoadableViewModelBase
 
     public ObservableCollection<ModuleDisciplineItemViewModel> DisciplineModules { get; }
 
+    public bool HasDisciplineModules => DisciplineModules.Count > 0;
+
     public string BaseXpPerLevelText
     {
         get => _baseXpPerLevelText;
@@ -122,6 +124,7 @@ public sealed class SettingsViewModel : LoadableViewModelBase
         ClearValidation();
         RefreshBaseXpValidation();
         OnPropertyChanged(nameof(ProfileSummary));
+        OnPropertyChanged(nameof(HasDisciplineModules));
     }
 
     private async Task SaveBaseXpPerLevelAsync()

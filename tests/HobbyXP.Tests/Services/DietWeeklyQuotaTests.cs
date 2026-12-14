@@ -42,7 +42,7 @@ public sealed class DietWeeklyQuotaTests : IDisposable
     }
 
     [Fact]
-    public async Task GetCurrentWeekProgress_CountsGoodDaysOnly()
+    public async Task GetCurrentWeekProgress_Empty_WhenDisciplineDisabled()
     {
         var weekStart = WeekDateHelper.GetWeekStartLocal(DateTime.Today);
         await using (var db = _factory.CreateDbContext())
@@ -54,11 +54,8 @@ public sealed class DietWeeklyQuotaTests : IDisposable
         }
 
         var progress = await _sut.GetCurrentWeekProgressAsync();
-        var diet = progress.Single(p => p.SourceType == MilestoneSourceType.Diet);
-
-        Assert.Equal(5, diet.RequiredPrimary);
-        Assert.Equal(2, diet.ActualPrimary);
-        Assert.False(diet.IsMet);
+        Assert.Empty(progress);
+        Assert.False(WeeklyQuotaRules.IsTracked(MilestoneSourceType.Diet));
     }
 
     private static DietDayLog GoodDay(DateTime localDate)

@@ -86,7 +86,7 @@ public sealed class AchievementHubTests : IDisposable
     }
 
     [Fact]
-    public async Task EvaluateClosedWeeks_WithImmunity_WaivesPenalty()
+    public async Task EvaluateClosedWeeks_WithDisciplineDisabled_CreatesNoEvaluations()
     {
         await using (var db = _factory.CreateDbContext())
         {
@@ -102,10 +102,8 @@ public sealed class AchievementHubTests : IDisposable
 
         await using (var db = _factory.CreateDbContext())
         {
-            var evals = await db.WeeklyQuotaEvaluations.ToListAsync();
-            Assert.NotEmpty(evals);
-            Assert.DoesNotContain(evals, e => e.Status == WeeklyQuotaStatus.Penalized);
-            Assert.Contains(evals, e => e.Status == WeeklyQuotaStatus.Waived);
+            Assert.Empty(await db.WeeklyQuotaEvaluations.ToListAsync());
+            Assert.Empty(await db.DailyQuotaEvaluations.ToListAsync());
         }
     }
 }

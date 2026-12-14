@@ -142,6 +142,11 @@ public sealed class AchievementProgressService : IAchievementProgressService
                 .FirstOrDefaultAsync(cancellationToken);
         }
 
+        // Sin módulos con disciplina: no mostrar inmunidad residual en el hub.
+        DateTime? immunityUntil = WeeklyQuotaRules.TrackedSources.Length > 0
+            ? profile.DisciplineImmunityUntilUtc
+            : null;
+
         return new AchievementHubSnapshot(
             latest,
             closest,
@@ -151,7 +156,7 @@ public sealed class AchievementProgressService : IAchievementProgressService
             nearestGlobal?.CanAfford ?? false,
             profile.HonorTitle,
             equippedName,
-            profile.DisciplineImmunityUntilUtc);
+            immunityUntil);
     }
 
     public async Task<int> GetUnseenMedalCountAsync(CancellationToken cancellationToken = default)

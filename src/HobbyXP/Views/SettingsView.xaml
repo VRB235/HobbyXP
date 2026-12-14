@@ -31,7 +31,8 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource DarkCard}" Margin="0,0,0,16" Padding="20">
+            <Border Style="{StaticResource DarkCard}" Margin="0,0,0,16" Padding="20"
+                    Visibility="{Binding HasDisciplineModules, Converter={StaticResource BoolToVisibilityConverter}}">
                 <StackPanel>
                     <TextBlock Text="Disciplina por módulo" Style="{StaticResource SectionTitleText}" Margin="0,0,0,4" />
                     <TextBlock Text="Pausa las cuotas diarias/semanales y los castigos de un hobby sin dejar de registrar actividad ni ganar XP."
