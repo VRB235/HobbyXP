@@ -26,6 +26,9 @@ dotnet publish $project `
 
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish falló." }
 
+# Quita Zone.Identifier si el publish heredó marca de origen (SmartScreen trata el exe como descargado).
+Get-ChildItem $publishDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 Compress-Archive -Path (Join-Path $publishDir "*") -DestinationPath $zipPath -Force
 

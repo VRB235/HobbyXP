@@ -39,15 +39,25 @@ El destinatario descomprime y ejecuta `HobbyXP.exe`. No requiere instalar .NET e
 
 ## 2. Instalador Inno Setup
 
-Requisitos: [Inno Setup 6](https://jrsoftware.org/isinfo.php) y haber ejecutado antes `package-portable.ps1`.
+Requisito: [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install --id JRSoftware.InnoSetup -e`).
 
-1. `.\scripts\package-portable.ps1`
-2. Abrir `installer\HobbyXP.iss` en **Inno Setup Compiler**.
-3. Compilar (F9).
+```powershell
+.\scripts\package-installer.ps1
+```
 
-Salida: `artifacts\installer\HobbyXP-Setup-1.0.0.exe`
+El script publica la carpeta portable y compila `installer\HobbyXP.iss`. La versión sale de `<Version>` en `src\HobbyXP\HobbyXP.csproj`.
 
-Crea acceso directo en menú Inicio y opcionalmente en el escritorio. Desinstalación estándar desde Configuración de Windows.
+Salida: `artifacts\installer\HobbyXP-Setup-1.9.1.exe` (el número sigue la versión del csproj).
+
+Instala por usuario (sin elevación), crea acceso directo en el menú Inicio y, si se marca, en el escritorio. Desinstalación desde Configuración de Windows. No borra `%LocalAppData%\HobbyXP\`.
+
+Si el publish ya existe: `.\scripts\package-installer.ps1 -SkipPublish`.
+
+### Antivirus y SmartScreen
+
+El `HobbyXP.exe` del publish no está firmado. Si se copia o se descarga, Windows le adjunta la marca de origen (Zone.Identifier) y SmartScreen lo bloquea como archivo desconocido. El instalador escribe los binarios en una carpeta local; esa copia **no** hereda la marca. SmartScreen puede pedir confirmación **una sola vez** sobre `HobbyXP-Setup-….exe` («Más información» → «Ejecutar de todas formas»).
+
+Eso no cubre un falso positivo heurístico de Microsoft Defender sobre el contenido del binario (p. ej. detecciones genéricas de .NET sin firma). En ese caso el Setup también puede acabar en cuarentena. La corrección durable es un certificado Authenticode de una CA de confianza, o el envío del archivo como falso positivo a Microsoft. Un certificado autofirmado no cambia la reputación de SmartScreen.
 
 ---
 
@@ -104,6 +114,7 @@ src/HobbyXP.Package/
   Images/                    # Logos para el manifiesto MSIX
 scripts/
   package-portable.ps1
+  package-installer.ps1
   package-msix.ps1
   GeneratePackageAssets.ps1
 installer/

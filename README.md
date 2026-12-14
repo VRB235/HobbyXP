@@ -2,7 +2,7 @@
 
 Gamificación de hobbies personales (running, gimnasio, **dieta**, entretenimiento, libros/cursos) con **XP, niveles, medallas y premios**.
 
-**Versión actual: 1.9.0** — release [`v1.9.0`](https://github.com/VRB235/HobbyXP/releases/tag/v1.9.0).
+**Versión actual: 1.9.1** — release [`v1.9.1`](https://github.com/VRB235/HobbyXP/releases/tag/v1.9.1).
 
 | Cliente | Estado | Notas |
 |---------|--------|--------|
@@ -120,6 +120,14 @@ Copy-Item "$env:LOCALAPPDATA\HobbyXP\*" "$env:LOCALAPPDATA\HobbyXP-Dev\" -Recurs
 
 ## Mejoras recientes
 
+### Mejoras incluidas en 1.9.1
+
+| Área | Qué cambió |
+|------|------------|
+| **Disciplina** | Castigos y cuotas desactivados en **todos** los módulos (`WeeklyQuotaRules` / `DailyQuotaRules` sin fuentes). Sin inmunidad de medalla ni panel de pausa en Configuración. |
+| **Distribución** | Script `package-installer.ps1`, Inno con versión inyectada, `Unblock-File` en publish portable; guía SmartScreen en `docs/DISTRIBUCION.md`. |
+| **Versión** | 1.9.0 → **1.9.1** (csproj, Inno Setup, manifiesto MSIX). |
+
 ### Mejoras incluidas en 1.9.0
 
 | Área | Qué cambió |
@@ -130,12 +138,6 @@ Copy-Item "$env:LOCALAPPDATA\HobbyXP\*" "$env:LOCALAPPDATA\HobbyXP-Dev\" -Recurs
 | **Infra VPS** | `deploy/` Docker Compose (web + Postgres + Caddy HTTPS + backup diario). Guía [`docs/DEPLOY-VPS.md`](docs/DEPLOY-VPS.md). |
 | **Migración datos** | Herramienta `SqliteToPostgres` para importar `%LocalAppData%\HobbyXP\hobbyxp.db` al servidor. |
 | **Versión** | 1.8.5 → **1.9.0** (csproj, Inno Setup, manifiesto MSIX). |
-
-## Mejoras en develop (pendientes de release)
-
-| Área | Qué cambió |
-|------|------------|
-| **Disciplina** | Castigos y cuotas desactivados en **todos** los módulos (`WeeklyQuotaRules` / `DailyQuotaRules` sin fuentes). Sin inmunidad de medalla ni panel de pausa en Configuración. |
 
 ## Mejoras incluidas en 1.8.5
 
@@ -154,7 +156,7 @@ Copy-Item "$env:LOCALAPPDATA\HobbyXP\*" "$env:LOCALAPPDATA\HobbyXP-Dev\" -Recurs
 
 | Área | Qué cambió |
 |------|------------|
-| **Disciplina** | (Superseded) En 1.8.4 se retiró de entretenimiento/crecimiento; en develop quedó desactivada también en Running, Gimnasio y Dieta. |
+| **Disciplina** | Sin cuotas ni castigos en rompecabezas, series/películas, videojuegos, libros y cursos. (Completado en 1.9.1 para Running/Gym/Dieta.) |
 | **XP** | Rebalance: Gym 10/sesión + 5/ejercicio con PR; Dieta 2/comida + 2 día perfecto; Puzzle 100; Serie 100 repartidos en capítulos; Película 20. Migración `RebalanceActivityXpRules`. |
 | **Versión** | 1.8.3 → **1.8.4** (csproj, Inno Setup, manifiesto MSIX). |
 
@@ -238,9 +240,15 @@ Para generar un ZIP portable autocontenido:
 .\scripts\package-portable.ps1
 ```
 
-Salida: `artifacts\HobbyXP-win-x64-Release.zip`. Release GitHub: [`v1.9.0`](https://github.com/VRB235/HobbyXP/releases/tag/v1.9.0).
+Salida: `artifacts\HobbyXP-win-x64-Release.zip`. Release GitHub: [`v1.9.1`](https://github.com/VRB235/HobbyXP/releases/tag/v1.9.1).
 
-MSIX e instalador Inno Setup: ver [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
+Instalador (recomendado si SmartScreen bloquea el `HobbyXP.exe` suelto del publish):
+
+```powershell
+.\scripts\package-installer.ps1
+```
+
+Salida: `artifacts\installer\HobbyXP-Setup-1.9.1.exe`. Requiere Inno Setup 6. Detalle de MSIX, firma y antivirus: [`docs/DISTRIBUCION.md`](docs/DISTRIBUCION.md).
 
 ### Despliegue a producción (obligatorio)
 
